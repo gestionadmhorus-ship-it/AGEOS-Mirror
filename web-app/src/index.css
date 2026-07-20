@@ -1,0 +1,38 @@
+:root {
+  --primary-color: #00f0ff; /* Neon cyan */
+  --bg-color: #050b14; /* Deep dark blue */
+  --overlay-bg: rgba(5, 11, 20, 0.7);
+  --glass-border: rgba(0, 240, 255, 0.2);
+  --text-main: #e0e0e0;
+  --alert-color: #ff3366;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  overflow: hidden; /* No scroll, app is full screen like a monitor */
+}
+
+/* Glassmorphism utilities */
+.glass-panel {
+  background: var(--overlay-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+
+.hud-text {
+  font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
+  color: var(--primary-color);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
