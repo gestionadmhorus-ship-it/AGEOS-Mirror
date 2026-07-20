@@ -87,8 +87,18 @@ class WebRTCManager(
 
         val videoTrack = peerConnectionFactory?.createVideoTrack("video_track", videoSource)
 
-        // Configurar IceServers (Google STUN)
-        val iceServers = listOf(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer())
+        // Configurar IceServers (Google STUN + OpenRelay TURN)
+        val iceServers = listOf(
+            PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer(),
+            PeerConnection.IceServer.builder("turn:openrelay.metered.ca:80")
+                .setUsername("openrelayproject")
+                .setPassword("openrelayproject")
+                .createIceServer(),
+            PeerConnection.IceServer.builder("turn:openrelay.metered.ca:443")
+                .setUsername("openrelayproject")
+                .setPassword("openrelayproject")
+                .createIceServer()
+        )
         
         peerConnection = peerConnectionFactory?.createPeerConnection(iceServers, object : PeerConnection.Observer {
             override fun onIceCandidate(iceCandidate: IceCandidate?) {
@@ -118,7 +128,10 @@ class WebRTCManager(
         })
 
         if (videoTrack != null) {
-            peerConnection?.addTrack(videoTrack)
+            val localStream = peerConnectionFactory?.createLocalMediaStream("ARDAMS")
+            localStream?.addTrack(videoTrack)
+            peerConnection?.addStream(localStream)
+            peerConnection?.addTrack(videoTrack) // Añadimos ambos para máxima compatibilidad
         }
 
         createOffer()

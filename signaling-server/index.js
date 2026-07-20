@@ -11,7 +11,8 @@ const io = new Server(server, {
   cors: {
     origin: '*',
     methods: ['GET', 'POST']
-  }
+  },
+  allowEIO3: true // REQUERIDO para clientes Java/Android de Socket.io v2
 });
 
 io.on('connection', (socket) => {
