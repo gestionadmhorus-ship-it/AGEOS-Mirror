@@ -19,8 +19,8 @@ class WebRTCManager(private val context: Context) {
     private var videoCapturer: VideoCapturer? = null
     private var socket: Socket? = null
 
-    // IP Local hardcodeada para MVP. (TODO: Cambiar por la IP real de la PC)
-    private val SERVER_URL = "http://192.168.1.100:3001"
+    // IP Local real de la PC del usuario
+    private val SERVER_URL = "http://192.168.100.2:3001"
     private val ROOM_ID = "mission-alpha-1"
 
     init {
