@@ -16,7 +16,8 @@
         android:allowBackup="true"
         android:label="AGEO Mirror"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
         
         <activity
             android:name=".MainActivity"
