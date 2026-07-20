@@ -1,21 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { Wifi, WifiOff, Battery, Crosshair, Map, Video } from 'lucide-react';
+import { Wifi, WifiOff, Battery, Crosshair, Map, Scan } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
+import QRCode from 'react-qr-code';
+import { v4 as uuidv4 } from 'uuid';
 import './index.css';
-
-const SIGNALING_SERVER = "http://localhost:3001";
 
 function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [connected, setConnected] = useState(false);
-  const [roomId, setRoomId] = useState('mission-alpha-1');
+  const [roomId] = useState(() => uuidv4().substring(0, 8)); // ID de sala único de 8 caracteres
+  const [serverUrl, setServerUrl] = useState("http://localhost:3001");
+  const [hasVideo, setHasVideo] = useState(false);
   
   const socketRef = useRef<Socket | null>(null);
   const peerRef = useRef<RTCPeerConnection | null>(null);
 
   useEffect(() => {
+    // Autodetect local IP instead of localhost if accessed over network
+    const host = window.location.hostname;
+    const url = `http://${host}:3001`;
+    setServerUrl(url);
+
     // 1. Connect to signaling server
-    socketRef.current = io(SIGNALING_SERVER);
+    socketRef.current = io(url);
 
     socketRef.current.on('connect', () => {
       setConnected(true);
@@ -37,6 +44,7 @@ function App() {
     pc.ontrack = (event) => {
       if (videoRef.current) {
         videoRef.current.srcObject = event.streams[0];
+        setHasVideo(true);
       }
     };
 
@@ -80,10 +88,14 @@ function App() {
           style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8 }}
         />
         {/* Placeholder if no video */}
-        {!videoRef.current?.srcObject && (
-          <div style={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'rgba(0, 240, 255, 0.5)' }}>
-            <Video size={64} style={{ marginBottom: 16 }} />
-            <p className="hud-text">WAITING FOR VIDEO STREAM...</p>
+        {!hasVideo && (
+          <div style={{ position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'rgba(0, 240, 255, 0.8)', background: 'rgba(5, 11, 20, 0.9)', padding: '40px', borderRadius: '16px', border: '1px solid var(--primary-color)', zIndex: 10 }}>
+            <Scan size={48} style={{ marginBottom: 16 }} />
+            <p className="hud-text" style={{ marginBottom: '24px', fontSize: '1.2rem' }}>ESCANEA PARA VINCULAR</p>
+            <div style={{ background: '#fff', padding: '16px', borderRadius: '8px' }}>
+              <QRCode value={JSON.stringify({ s: serverUrl, r: roomId })} size={200} />
+            </div>
+            <p className="hud-text" style={{ marginTop: '24px', fontSize: '0.8rem', color: '#888' }}>ROOM ID: {roomId}</p>
           </div>
         )}
       </div>

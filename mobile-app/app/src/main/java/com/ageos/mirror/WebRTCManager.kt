@@ -9,7 +9,11 @@ import io.socket.client.Socket
 import org.json.JSONObject
 import org.webrtc.*
 
-class WebRTCManager(private val context: Context) {
+class WebRTCManager(
+    private val context: Context,
+    private val serverUrl: String,
+    private val roomId: String
+) {
 
     private var peerConnectionFactory: PeerConnectionFactory? = null
     private var peerConnection: PeerConnection? = null
@@ -18,10 +22,6 @@ class WebRTCManager(private val context: Context) {
     private var videoSource: VideoSource? = null
     private var videoCapturer: VideoCapturer? = null
     private var socket: Socket? = null
-
-    // IP Local real de la PC del usuario
-    private val SERVER_URL = "http://192.168.100.2:3001"
-    private val ROOM_ID = "mission-alpha-1"
 
     init {
         initWebRTC()
@@ -47,12 +47,12 @@ class WebRTCManager(private val context: Context) {
     }
 
     private fun connectSignaling() {
-        socket = IO.socket(SERVER_URL)
+        socket = IO.socket(serverUrl)
         socket?.connect()
 
         socket?.on(Socket.EVENT_CONNECT) {
             Log.d("WebRTCManager", "Socket conectado")
-            socket?.emit("join-room", ROOM_ID)
+            socket?.emit("join-room", roomId)
         }
 
         socket?.on("webrtc-signal") { args ->
@@ -98,7 +98,7 @@ class WebRTCManager(private val context: Context) {
                         put("sdpMLineIndex", iceCandidate.sdpMLineIndex)
                         put("candidate", iceCandidate.sdp)
                     }
-                    socket?.emit("webrtc-signal", JSONObject().put("type", "candidate").put("candidate", candidateJson).put("roomId", ROOM_ID))
+                    socket?.emit("webrtc-signal", JSONObject().put("type", "candidate").put("candidate", candidateJson).put("roomId", roomId))
                 }
             }
             override fun onSignalingChange(p0: PeerConnection.SignalingState?) {}
@@ -134,7 +134,7 @@ class WebRTCManager(private val context: Context) {
                     put("type", sessionDescription.type.canonicalForm())
                     put("sdp", sessionDescription.description)
                 }
-                socket?.emit("webrtc-signal", JSONObject().put("type", "offer").put("offer", offerJson).put("roomId", ROOM_ID))
+                socket?.emit("webrtc-signal", JSONObject().put("type", "offer").put("offer", offerJson).put("roomId", roomId))
             }
         }, constraints)
     }

@@ -23,8 +23,11 @@ class ScreenCaptureService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val data = intent?.getParcelableExtra<Intent>("data")
+        val serverUrl = intent?.getStringExtra("serverUrl") ?: "http://192.168.100.2:3001"
+        val roomId = intent?.getStringExtra("roomId") ?: "default"
+        
         if (data != null) {
-            webRTCManager = WebRTCManager(applicationContext)
+            webRTCManager = WebRTCManager(applicationContext, serverUrl, roomId)
             webRTCManager?.startScreenCapture(data)
         }
         return START_STICKY
