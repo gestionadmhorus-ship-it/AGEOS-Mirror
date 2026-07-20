@@ -91,13 +91,15 @@ class WebRTCManager(private val context: Context) {
         val iceServers = listOf(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer())
         
         peerConnection = peerConnectionFactory?.createPeerConnection(iceServers, object : PeerConnection.Observer {
-            override fun onIceCandidate(iceCandidate: IceCandidate) {
-                val candidateJson = JSONObject().apply {
-                    put("sdpMid", iceCandidate.sdpMid)
-                    put("sdpMLineIndex", iceCandidate.sdpMLineIndex)
-                    put("candidate", iceCandidate.sdp)
+            override fun onIceCandidate(iceCandidate: IceCandidate?) {
+                if (iceCandidate != null) {
+                    val candidateJson = JSONObject().apply {
+                        put("sdpMid", iceCandidate.sdpMid)
+                        put("sdpMLineIndex", iceCandidate.sdpMLineIndex)
+                        put("candidate", iceCandidate.sdp)
+                    }
+                    socket?.emit("webrtc-signal", JSONObject().put("type", "candidate").put("candidate", candidateJson).put("roomId", ROOM_ID))
                 }
-                socket?.emit("webrtc-signal", JSONObject().put("type", "candidate").put("candidate", candidateJson).put("roomId", ROOM_ID))
             }
             override fun onSignalingChange(p0: PeerConnection.SignalingState?) {}
             override fun onIceConnectionChange(p0: PeerConnection.IceConnectionState?) {}
@@ -108,6 +110,11 @@ class WebRTCManager(private val context: Context) {
             override fun onRemoveStream(p0: MediaStream?) {}
             override fun onDataChannel(p0: DataChannel?) {}
             override fun onRenegotiationNeeded() {}
+            override fun onAddTrack(p0: RtpReceiver?, p1: Array<out MediaStream>?) {}
+            override fun onConnectionChange(newState: PeerConnection.PeerConnectionState?) {}
+            override fun onStandardizedIceConnectionChange(newState: PeerConnection.IceConnectionState?) {}
+            override fun onSelectedCandidatePairChanged(event: CandidatePairChangeEvent?) {}
+            override fun onTrack(transceiver: RtpTransceiver?) {}
         })
 
         if (videoTrack != null) {

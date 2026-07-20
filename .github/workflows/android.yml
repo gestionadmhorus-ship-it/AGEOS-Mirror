@@ -20,7 +20,7 @@ jobs:
 
     - name: Build with Gradle
       working-directory: mobile-app
-      run: gradle assembleDebug
+      run: gradle assembleDebug --stacktrace --info
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
