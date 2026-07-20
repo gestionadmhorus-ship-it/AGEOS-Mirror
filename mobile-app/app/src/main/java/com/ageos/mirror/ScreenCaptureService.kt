@@ -28,6 +28,9 @@ class ScreenCaptureService : Service() {
         
         if (data != null) {
             webRTCManager = WebRTCManager(applicationContext, serverUrl, roomId)
+            webRTCManager?.onStateChange = { state ->
+                updateNotification(state)
+            }
             webRTCManager?.startScreenCapture(data)
         }
         return START_STICKY
@@ -42,7 +45,13 @@ class ScreenCaptureService : Service() {
         return null
     }
 
-    private fun createNotification(): Notification {
+    private fun updateNotification(state: String) {
+        val notification = createNotification(state)
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(1, notification)
+    }
+
+    private fun createNotification(state: String = "Iniciando Transmisión..."): Notification {
         val channelId = "ScreenCaptureChannel"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -55,8 +64,8 @@ class ScreenCaptureService : Service() {
         }
 
         return NotificationCompat.Builder(this, channelId)
-            .setContentTitle("AGEO Mirror Activo")
-            .setContentText("Transmitiendo pantalla al visor web...")
+            .setContentTitle("AGEO Mirror Transmisor")
+            .setContentText(state)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .build()
     }

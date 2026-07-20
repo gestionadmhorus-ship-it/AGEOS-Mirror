@@ -185,6 +185,7 @@ function App() {
               <span className="hud-text">DIST:</span>
               <span className="hud-text" style={{ color: '#fff' }}>--- m</span>
             </div>
+            </div>
           </div>
 
           <div className="glass-panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: '200px', height: '150px' }}>

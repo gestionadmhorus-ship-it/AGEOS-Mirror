@@ -28,6 +28,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ReceiverActivity"
+            android:exported="false" />
+
         <!-- Servicio en primer plano para mantener viva la captura de pantalla mientras el usuario abre DJI Fly -->
         <service
             android:name=".ScreenCaptureService"

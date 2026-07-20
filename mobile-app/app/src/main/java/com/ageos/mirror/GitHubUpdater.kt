@@ -11,6 +11,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import java.net.HttpURLConnection
@@ -20,8 +21,13 @@ import kotlin.concurrent.thread
 class GitHubUpdater(private val context: Context) {
 
     private val GITHUB_API_URL = "https://api.github.com/repos/gestionadmhorus-ship-it/AGEOS-Mirror/releases/latest"
+    
+    // Properties to expose
+    var latestVersion: String? = null
+    var downloadUrl: String? = null
 
-    fun checkForUpdates() {
+    // For manual checking or getting URL for sharing
+    fun fetchLatestReleaseInfo(onResult: (version: String?, url: String?) -> Unit) {
         thread {
             try {
                 val url = URL(GITHUB_API_URL)
@@ -33,22 +39,45 @@ class GitHubUpdater(private val context: Context) {
                     val response = connection.inputStream.bufferedReader().use { it.readText() }
                     val json = Gson().fromJson(response, JsonObject::class.java)
                     
-                    val tagName = json.get("tag_name").asString.replace("v", "") // Ej: "1.1.0"
-                    val currentVersion = BuildConfig.VERSION_NAME
-
-                    if (isNewerVersion(tagName, currentVersion)) {
-                        val assets = json.getAsJsonArray("assets")
-                        if (assets.size() > 0) {
-                            val downloadUrl = assets[0].asJsonObject.get("browser_download_url").asString
-                            
-                            Handler(Looper.getMainLooper()).post {
-                                showUpdateDialog(tagName, downloadUrl)
-                            }
-                        }
+                    val tagName = json.get("tag_name").asString.replace("v", "")
+                    var apkUrl: String? = null
+                    
+                    val assets = json.getAsJsonArray("assets")
+                    if (assets.size() > 0) {
+                        apkUrl = assets[0].asJsonObject.get("browser_download_url").asString
+                    }
+                    
+                    latestVersion = tagName
+                    downloadUrl = apkUrl
+                    
+                    Handler(Looper.getMainLooper()).post {
+                        onResult(tagName, apkUrl)
+                    }
+                } else {
+                    Handler(Looper.getMainLooper()).post {
+                        onResult(null, null)
                     }
                 }
             } catch (e: Exception) {
-                Log.e("GitHubUpdater", "Error checking for updates", e)
+                Log.e("GitHubUpdater", "Error fetching release info", e)
+                Handler(Looper.getMainLooper()).post {
+                    onResult(null, null)
+                }
+            }
+        }
+    }
+
+    fun checkForUpdates(silent: Boolean = true) {
+        fetchLatestReleaseInfo { version, url ->
+            if (version != null && url != null) {
+                val currentVersion = BuildConfig.VERSION_NAME
+                if (isNewerVersion(version, currentVersion)) {
+                    showUpdateDialog(version, url)
+                } else if (!silent) {
+                    Toast.makeText(context, "Ya tienes la última versión ($currentVersion)", Toast.LENGTH_SHORT).show()
+                }
+            } else if (!silent) {
+                Toast.makeText(context, "Error al comprobar actualizaciones", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -61,7 +90,7 @@ class GitHubUpdater(private val context: Context) {
     private fun showUpdateDialog(version: String, downloadUrl: String) {
         AlertDialog.Builder(context)
             .setTitle("Actualización Disponible")
-            .setMessage("La versión $version está lista. ¿Deseas descargarla e instalarla ahora?")
+            .setMessage("La versión $version está lista. (Tu versión: ${BuildConfig.VERSION_NAME})\n¿Deseas descargarla e instalarla ahora?")
             .setPositiveButton("Actualizar") { _, _ ->
                 downloadAndInstall(downloadUrl, "AGEOS_Mirror_v$version.apk")
             }
